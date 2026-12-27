@@ -19,7 +19,7 @@
  */
 import { test } from 'tstest'
 
-import reduxMockStorePkg from 'redux-mock-store'
+import { legacy_configureStore as configureMockStore } from 'redux-mock-store'
 import {
   createEpicMiddleware,
   combineEpics,
@@ -31,12 +31,6 @@ import {
 
 import * as duck from './mod.js'
 
-/**
- * Huan(202109): FIXME: CJS import problem should be fixed.
- *  remove `as any` when import problem fixed.
- */
-const configureMockStore: typeof reduxMockStorePkg = (reduxMockStorePkg as any).default
-
 validateDuck(duck)
 
 test('ding -> dong', async t => {
@@ -44,7 +38,7 @@ test('ding -> dong', async t => {
   /**
    * https://redux.js.org/recipes/writing-tests#async-action-creators
    */
-  const mockStore = configureMockStore([epicMiddleware])
+  const mockStore = configureMockStore([ epicMiddleware ])
 
   const expectedActions = [
     { type: duck.types.DING },
