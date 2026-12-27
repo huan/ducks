@@ -24,14 +24,11 @@ import {
   combineReducers,
   createStore,
 }                         from 'redux'
-import * as MOCK_STORE    from 'redux-mock-store'
+import { legacy_configureStore as createMockStore } from 'redux-mock-store'
 
 import * as counterDuck from '../examples/counter/mod.js'
 
 import { Bundle } from './bundle.js'
-
-// https://github.com/huan/ducks/issues/3
-const createMockStore = (MOCK_STORE.default as any).default as typeof MOCK_STORE.default
 
 test('VERSION', async t => {
   t.ok(Bundle.VERSION, 'has VERSION')
