@@ -37,7 +37,8 @@ executable. The pack check installs a fresh consumer outside the checkout.
 coverage floors and write LCOV under `coverage/`.
 
 Validation stays available at the package root. Invalid handlers throw
-a GError with the InvalidArgument code. There is no separate CommonJS build.
+a GError with the InvalidArgument code. Async action creators require
+`request`, `success` and `failure` functions. The `cancel` function is optional. There is no separate CommonJS build.
 
 ## Goal
 
