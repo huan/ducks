@@ -10,19 +10,20 @@ const mode = process.argv[2]
 /** npm packs Git dependencies from a temporary clone using prepare alone. Never rewrite a linked checkout. */
 function isGitPack () {
   const cwd = process.cwd()
-  return process.env['npm_package_resolved'] === cwd
+  // npm may omit npm_package_resolved or supply the repository URL.
+  return basename(dirname(dirname(cwd))) === '_cacache'
     && basename(dirname(cwd)) === 'tmp'
     && basename(cwd).startsWith('git-clone')
 }
 
 /** All exposed modules share the same platform-independent implementation. */
-function compiled (source: string) {
+function compiled (source: string, verifyOutputs: boolean) {
   const manifest = JSON.parse(source)
   for (const targets of Object.values<Record<string, string>>(manifest.exports)) {
     for (const [key, path] of Object.entries(targets)) {
       if (!path.startsWith('./src/') || !path.endsWith('.ts')) throw new Error('Unexpected export ' + path)
       const target = './dist/esm/' + path.slice(2, -3) + (key === 'types' ? '.d.ts' : '.js')
-      if (!existsSync(target)) throw new Error('Missing output ' + target)
+      if (verifyOutputs && !existsSync(target)) throw new Error('Missing output ' + target)
       targets[key] = target
     }
   }
@@ -41,7 +42,7 @@ if (mode === 'pack' || mode === 'restore' || (mode === 'git' && isGitPack())) {
   if (existsSync(backup)) {
     const original = readFileSync(backup, 'utf8')
     const current = readFileSync(file, 'utf8')
-    if (current !== original && current !== compiled(original)) throw new Error('Manifest changed during pack. Review ' + backup)
+    if (current !== original && current !== compiled(original, false)) throw new Error('Manifest changed during pack. Review ' + backup)
     if (current !== original) replace(original)
     unlinkSync(backup)
   }
@@ -50,7 +51,7 @@ if (mode === 'pack' || mode === 'restore' || (mode === 'git' && isGitPack())) {
       execFileSync(process.execPath, [process.env['npm_execpath']!, 'run', 'build'], { stdio: 'inherit', timeout: 120_000 })
     }
     const original = readFileSync(file, 'utf8')
-    const output = compiled(original)
+    const output = compiled(original, true)
     writeFileSync(backup, original, { flag: 'wx' })
     replace(output)
   }
