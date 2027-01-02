@@ -1,4 +1,4 @@
-#!/usr/bin/env -S node --no-warnings --loader ts-node/esm
+/** Check the tests contract. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -17,9 +17,10 @@
  *   limitations under the License.
  *
  */
-import { test } from 'tstest'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
 
-import reduxMockStorePkg from 'redux-mock-store'
+import { configureStore as configureMockStore } from 'redux-mock-store'
 import {
   createEpicMiddleware,
   combineEpics,
@@ -27,19 +28,14 @@ import {
 
 import {
   validateDuck,
-}                     from '../../src/mod.js'
+}                     from '../../src/mod.ts'
 
-import * as duck from './mod.js'
+import * as duck from './mod.ts'
 
-/**
- * Huan(202109): FIXME: CJS import problem should be fixed.
- *  remove `as any` when import problem fixed.
- */
-const configureMockStore: typeof reduxMockStorePkg = (reduxMockStorePkg as any).default
 
 validateDuck(duck)
 
-test('ding -> dong', async t => {
+test('ding -> dong', async () => {
   const epicMiddleware = createEpicMiddleware()
   /**
    * https://redux.js.org/recipes/writing-tests#async-action-creators
@@ -58,5 +54,5 @@ test('ding -> dong', async t => {
 
   store.dispatch(duck.actions.ding())
 
-  t.same(store.getActions(), expectedActions, 'should get the DONG after DING')
+  assert.deepEqual(store.getActions(), expectedActions, 'should get the DONG after DING')
 })

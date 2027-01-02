@@ -1,3 +1,4 @@
+/** Bind one duck’s operations and selectors to its store namespace. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -20,14 +21,15 @@ import type {
   Store,
 }                         from 'redux'
 
+import { GError } from 'gerror'
 import {
   VERSION,
-}                         from './config.js'
+}                         from './config.ts'
 import type {
   Duck,
   OperationsMapObject,
   SelectorsMapObject,
-}                         from './duck.js'
+}                         from './duck.ts'
 
 /**
  * Map types from a Map Object
@@ -44,14 +46,16 @@ type BundleSelectors <S extends SelectorsMapObject> = {
 }
 type DucksifySelectors <D extends Duck> = BundleSelectors <D extends { selectors: any } ? D['selectors'] : {}>
 
+/** Connect a duck to its namespace in one Redux store. */
 class Bundle <D extends Duck = any> {
 
   static VERSION = VERSION
 
   protected _store?: Store
+  /** Return the bound store, rejecting access before initialization. */
   get store (): Store {
     if (!this._store) {
-      throw new Error('Bundle store has not been set yet: Bundle can only be used after its store has been initialized.')
+      throw new GError('Bundle store has not been set yet: Bundle can only be used after its store has been initialized.')
     }
     return this._store!
   }
@@ -92,7 +96,7 @@ class Bundle <D extends Duck = any> {
       if (namespace in duckState) {
         return duckState[namespace]
       }
-      throw new Error([
+      throw new GError([
         'duckStateReducer() can not get state under namespace:',
         'state.' + this.namespaces.join('.'),
         'for namespace: ' + this.namespaces[idx] + ' with index: ' + idx,
@@ -106,9 +110,11 @@ class Bundle <D extends Duck = any> {
     return duckState
   }
 
-  constructor (
-    public duck: D,
-  ) {
+  public duck: D
+
+  /** Bind the duck before deriving selectors and operations. */
+  constructor (duck: D) {
+    this.duck = duck
     this.namespaces = []
 
     /**
@@ -122,9 +128,10 @@ class Bundle <D extends Duck = any> {
     this.ducksifiedSelectors  = this.ducksifySelectors(this.duck)
   }
 
+  /** Bind once so selectors cannot drift to another store. */
   public setStore (store: Store): void {
     if (this._store) {
-      throw new Error('A store has already been set, and it can not be set twice.')
+      throw new GError('A store has already been set, and it can not be set twice.')
     }
     this._store = store
   }
@@ -135,7 +142,7 @@ class Bundle <D extends Duck = any> {
    */
   public setNamespaces (...namespaces: string[]): void {
     if (this.namespaces.length > 0) {
-      throw new Error('Namespaces has already been set, and it can not be set twice.')
+      throw new GError('Namespaces has already been set, and it can not be set twice.')
     }
     this.namespaces = namespaces
   }

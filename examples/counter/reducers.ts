@@ -1,3 +1,4 @@
+/** Apply the counter state transitions for the Redux store. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -18,11 +19,11 @@
  */
 import {
   createReducer,
-  ActionType,
+  type ActionType,
 }                       from 'typesafe-actions'
 import type { DeepReadonly } from 'utility-types'
 
-import * as actions from './actions.js'
+import * as actions from './actions.ts'
 
 const initialState: DeepReadonly<{
   total: number,

@@ -1,3 +1,4 @@
+/** Read counter state without exposing the store layout. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -16,7 +17,7 @@
  *   limitations under the License.
  *
  */
-import type { State } from './reducers.js'
+import type { State } from './reducers.ts'
 
 const getCounter       = (state: State) => () => state.total
 const getMeaningOfLife = (_state: State) => (_: any) => 42

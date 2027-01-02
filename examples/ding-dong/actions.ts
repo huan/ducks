@@ -1,3 +1,4 @@
+/** Construct typed ding-dong actions for dispatch. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -16,7 +17,7 @@
  *   limitations under the License.
  *
  */
-import * as types from './types.js'
+import * as types from './types.ts'
 
 const ding = () => ({ type: types.DING })
 const dong = () => ({ type: types.DONG })

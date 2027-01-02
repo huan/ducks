@@ -1,3 +1,4 @@
+/** Describe the functions and metadata that compose a Redux duck. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -26,7 +27,7 @@ import type {
 import type { Epic } from 'redux-observable'
 import type { Saga } from 'redux-saga'
 
-import type { Ducks } from './ducks/mod.js'
+import type { Ducks } from './ducks/mod.ts'
 
 /**
  * Huan(202005): typesafe style Async Action Creator

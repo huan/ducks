@@ -1,3 +1,4 @@
+/** Expose package identity and the default request deadline. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -16,7 +17,7 @@
  *   limitations under the License.
  *
  */
-import { packageJson } from './package-json.js'
+import { packageJson } from './package-json.ts'
 
 const VERSION = packageJson.version || '0.0.0'
 

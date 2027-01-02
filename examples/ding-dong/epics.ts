@@ -1,3 +1,4 @@
+/** Provide epics for ducks ding-dong callers. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -17,7 +18,7 @@
  *
  */
 import {
-  Epic,
+  type Epic,
   ofType,
 }             from 'redux-observable'
 
@@ -25,8 +26,8 @@ import {
   mapTo,
 }             from 'rxjs/operators'
 
-import * as actions from './actions.js'
-import * as types   from './types.js'
+import * as actions from './actions.ts'
+import * as types   from './types.ts'
 
 const dingEpic: Epic = action$ => action$.pipe(
   ofType(types.DING),

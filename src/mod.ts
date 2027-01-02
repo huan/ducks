@@ -1,3 +1,4 @@
+/** Expose the src public surface through one stable entry point. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -18,18 +19,18 @@
  */
 import {
   VERSION,
-}               from './config.js'
+}               from './config.ts'
 import {
   Ducks,
   nopReducer,
-}               from './ducks/mod.js'
+}               from './ducks/mod.ts'
 
-import type { Duck } from './duck.js'
+import type { Duck } from './duck.ts'
 
-import { validateDuck } from './validate-duck.js'
-import * as Api         from './api/mod.js'
+import { validateDuck } from './validate-duck.ts'
+import * as Api         from './api/mod.ts'
 
-import { Bundle }             from './bundle.js'
+import { Bundle }             from './bundle.ts'
 
 export type {
   Duck,

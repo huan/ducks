@@ -1,4 +1,4 @@
-#!/usr/bin/env -S node --no-warnings --loader ts-node/esm
+/** Check the tests contract. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -23,7 +23,8 @@
  *  See: https://github.com/huan/ducks/issues/4
  */
 
-// import { test } from 'tstest'
+// import { test } from 'node:test'
+import assert from 'node:assert/strict'
 
 // import configureMockStore   from 'redux-mock-store'
 // import createSagaMiddleware from 'redux-saga'
@@ -39,7 +40,7 @@
 
 // validateDuck(duck)
 
-// test('ping -> pong', async t => {
+// test('ping -> pong', async () => {
 //   const sagaMiddleware = createSagaMiddleware()
 //   /**
 //    * https://redux.js.org/recipes/writing-tests#async-action-creators
@@ -63,7 +64,7 @@
 
 //   store.dispatch(duck.actions.ping())
 
-//   t.deepEqual(store.getActions(), expectedActions, 'should get the PONG after PING')
+//   assert.deepEqual(store.getActions(), expectedActions, 'should get the PONG after PING')
 // })
 
 export {}

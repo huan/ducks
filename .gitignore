@@ -107,3 +107,4 @@ dist
 package-lock.json
 t/
 t.*
+/.manifest-backup.json

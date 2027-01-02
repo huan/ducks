@@ -1,3 +1,4 @@
+/** Apply the ding-dong state transitions for the Redux store. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -23,7 +24,7 @@ import {
   combineReducers,
 }                   from 'redux'
 
-import * as types   from './types.js'
+import * as types   from './types.ts'
 
 const initialState = {
   dong: 0,

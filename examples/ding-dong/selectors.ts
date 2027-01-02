@@ -1,3 +1,4 @@
+/** Read ding-dong state without exposing the store layout. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -16,7 +17,7 @@
  *   limitations under the License.
  *
  */
-import type reducer from './reducers.js'
+import type reducer from './reducers.ts'
 
 const getDong = (state: ReturnType<typeof reducer>) => () => state.subNamespace.dong
 

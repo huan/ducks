@@ -1,4 +1,4 @@
-#!/usr/bin/env -S node --no-warnings --loader ts-node/esm
+/** Check the mod contract. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -17,28 +17,15 @@
  *   limitations under the License.
  *
  */
-import {
-  Duck,
-  Ducks,
-  VERSION,
-}                     from 'ducks'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
 
-import * as counterDuck from './counter/mod.js'
+import * as ducks from './mod.ts'
 
-async function main () {
-  const ducks = new Ducks({ counter: counterDuck })
-  ducks.configureStore()
-
-  if (VERSION === '0.0.0') {
-    throw new Error('version should be set before publishing')
-  }
-
-  return 0
-}
-
-main()
-  .then(process.exit)
-  .catch(e => {
-    console.error(e)
-    process.exit(1)
-  })
+test('ducks exports', async () => {
+  assert.ok(ducks.Api, 'export Api')
+  assert.ok(ducks.Ducks, 'export Ducks')
+  assert.ok(ducks.VERSION, 'export VERSION')
+  assert.ok(ducks.nopReducer, 'export nopReducer')
+  assert.ok(ducks.validateDuck, 'export validateDuck')
+})

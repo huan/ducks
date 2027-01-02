@@ -1,3 +1,4 @@
+/** Construct typed counter actions for dispatch. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -18,7 +19,7 @@
  */
 import { createAction } from 'typesafe-actions'
 
-import * as types from './types.js'
+import * as types from './types.ts'
 
 const prepareTimes = (times = 1) => ({ times })
 

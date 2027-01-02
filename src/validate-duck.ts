@@ -1,3 +1,4 @@
+/** Reject invalid duck handlers before middleware registration. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -16,7 +17,12 @@
  *   limitations under the License.
  *
  */
-import assert from 'assert'
+import { Code, GError } from 'gerror'
+
+/** Validate at the boundary before Redux installs user-supplied handlers. */
+function check (valid: unknown, message: string): asserts valid {
+  if (!valid) throw new GError(message, { code: Code.InvalidArgument })
+}
 
 import type {
   ActionCreator,
@@ -24,7 +30,7 @@ import type {
   Reducer,
 }                 from 'redux'
 
-import type { Duck } from './duck.js'
+import type { Duck } from './duck.ts'
 
 export interface MapObject {
   [key: string]: any,
@@ -74,15 +80,15 @@ function validateDuck <D extends Duck> (duck: D, debug = false) {
  *
  */
 function validateReducer <T extends Reducer> (reducer: T) {
-  assert.strictEqual(typeof reducer, 'function', 'default export should be function')
+  check(typeof reducer === 'function', 'default export should be function')
 
   // const func = (a = 42, b) => a + b
   // func.length === 0
-  // assert.strictEqual(reducer.length, 2, 'reducer should has two arguments. reducer name: ' + reducer.name + ' arguments length: ' + reducer.length + ' reducer function: ' + reducer.toString())
+  // check(reducer.length === 2, 'reducer should has two arguments. reducer name: ' + reducer.name + ' arguments length: ' + reducer.length + ' reducer function: ' + reducer.toString())
 }
 
 function validateActions <T extends MapObject> (actions: T) {
-  assert.ok(actions, 'should exported actions')
+  check(actions, 'should exported actions')
   for (const [key, val] of Object.entries(actions)) {
     log('validateActions: validating: ' + key + ', ' + val)
     validateString(key)
@@ -94,7 +100,7 @@ function validateOperations <T extends MapObject> (operations?: T) {
   if (!operations) {
     return
   }
-  assert.ok(operations, 'should exported operations')
+  check(operations, 'should exported operations')
   Object.keys(operations).forEach(validateString)
   Object.values(operations).forEach(validateOperationType)
 }
@@ -103,7 +109,7 @@ function validateSelectors <T extends MapObject> (selectors?: T) {
   if (!selectors) {
     return
   }
-  assert.ok(selectors, 'should exported selectors')
+  check(selectors, 'should exported selectors')
   Object.keys(selectors).forEach(validateString)
   Object.values(selectors).forEach(validateSelectorType)
 }
@@ -112,7 +118,7 @@ function validateTypes <T extends MapObject> (types?: T) {
   if (!types) {
     return
   }
-  assert.ok(types, 'should exported types')
+  check(types, 'should exported types')
   Object.keys(types).forEach(validateString)
   Object.values(types).forEach(validateString)
 }
@@ -143,8 +149,8 @@ function validateEpics <T extends MapObject> (epics?: T) {
 
 function validateSetDucks (setDucks?: Function) {
   if (setDucks) {
-    assert.strictEqual(typeof setDucks, 'function', 'setDucks should be a function')
-    assert.strictEqual(setDucks.length, 1, 'setDucks() should take 1 argument for the Ducks instance')
+    check(typeof setDucks === 'function', 'setDucks should be a function')
+    check(setDucks.length === 1, 'setDucks() should take 1 argument for the Ducks instance')
   }
 }
 
@@ -154,7 +160,7 @@ function validateSetDucks (setDucks?: Function) {
  *
  */
 function validateString (value: any) {
-  assert.strictEqual(typeof value, 'string', 'should be string type: ' + value)
+  check(typeof value === 'string', 'should be string type: ' + value)
 }
 
 function validateActionType (actionCreator: ActionCreator<AnyAction>) {
@@ -172,7 +178,7 @@ function validateActionType (actionCreator: ActionCreator<AnyAction>) {
   }
 
   function assertFunction (creator: any) {
-    assert.strictEqual(typeof creator, 'function', 'actionCreator is expected to be a function, but we got: ' + typeof creator + ', ' + String(creator))
+    check(typeof creator === 'function', 'actionCreator is expected to be a function, but we got: ' + typeof creator + ', ' + String(creator))
   }
 
   function assertAsyncKey (key: string) {
@@ -182,32 +188,32 @@ function validateActionType (actionCreator: ActionCreator<AnyAction>) {
       'failure',
       'cancel',
     ]
-    assert(ASYNC_KEY_LIST.includes(key), 'async action creator should with object keys: request/success/failure/cancel. we got: ' + key)
+    check(ASYNC_KEY_LIST.includes(key), 'async action creator should with object keys: request/success/failure/cancel. we got: ' + key)
   }
 }
 
 function validateSelectorType (selector: (...args: any[]) => any) {
-  assert.strictEqual(typeof selector, 'function', 'selector should be a function')
+  check(typeof selector === 'function', 'selector should be a function')
 }
 
 function validateOperationType (operation: (...args: any[]) => any) {
-  assert.strictEqual(typeof operation, 'function', 'operation should be a function')
+  check(typeof operation === 'function', 'operation should be a function')
 }
 
 function validateMiddlewareType (middleware: (...args: any[]) => any) {
-  assert.strictEqual(typeof middleware, 'function', 'middleware should be a function')
-  assert.strictEqual(middleware.length, 1, 'middleware should has 1 arguments')
-  assert.match(middleware.name, /Middleware$/, 'middleware should be named as xxxMiddleware (ends with `Middleware`)')
+  check(typeof middleware === 'function', 'middleware should be a function')
+  check(middleware.length === 1, 'middleware should has 1 arguments')
+  check(/Middleware$/.test(middleware.name), 'middleware should be named as xxxMiddleware (ends with `Middleware`)')
 }
 
 function validateSagaType (saga: (...args: any[]) => any) {
-  assert.strictEqual(typeof saga, 'function', 'saga should be a function')
-  assert.match(saga.name, /Saga$/, 'saga should be named as xxxSaga (ends with `Saga`)')
+  check(typeof saga === 'function', 'saga should be a function')
+  check(/Saga$/.test(saga.name), 'saga should be named as xxxSaga (ends with `Saga`)')
 }
 
 function validateEpicType (epic: (...args: any[]) => any) {
-  assert.strictEqual(typeof epic, 'function', 'epic should be a function')
-  assert.match(epic.name, /Epic$/, 'epic should be named as xxxEpic (ends with `Epic`)')
+  check(typeof epic === 'function', 'epic should be a function')
+  check(/Epic$/.test(epic.name), 'epic should be named as xxxEpic (ends with `Epic`)')
 }
 
 export {

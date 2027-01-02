@@ -1,3 +1,4 @@
+/** Provide combine duckery for ducks ducks callers. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -18,14 +19,14 @@
  */
 import {
   combineReducers,
-  Reducer,
-  StateFromReducersMapObject,
-  ActionFromReducersMapObject,
+  type Reducer,
+  type StateFromReducersMapObject,
+  type ActionFromReducersMapObject,
 }                                 from 'redux'
 
 import type {
   DucksMapObject,
-}                       from '../duck.js'
+}                       from '../duck.ts'
 
 export type DuckReducersMapObject <A extends DucksMapObject> = {
   [key in keyof A]: A[key]['default']
