@@ -1,3 +1,4 @@
+/** Expose the ping-pong public surface through one stable entry point. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -16,17 +17,17 @@
  *   limitations under the License.
  *
  */
-import * as actions     from './actions.js'
-import * as operations  from './operations.js'
-import * as selectors   from './selectors.js'
-import * as types       from './types.js'
+import * as actions     from './actions.ts'
+import * as operations  from './operations.ts'
+import * as selectors   from './selectors.ts'
+import * as types       from './types.ts'
 /**
  * Huan(202109): disable saga
  *  See: https://github.com/huan/ducks/issues/4
  */
-// import * as sagas       from './sagas.js'
+// import * as sagas       from './sagas.ts'
 
-import reducer from './reducers.js'
+import reducer from './reducers.ts'
 
 export {
   actions,

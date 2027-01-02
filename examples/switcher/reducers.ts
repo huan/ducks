@@ -1,3 +1,4 @@
+/** Apply the switcher state transitions for the Redux store. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -18,7 +19,7 @@
  */
 import type { AnyAction } from 'redux'
 
-import * as types from './types.js'
+import * as types from './types.ts'
 
 const initialState = {
   status: false,

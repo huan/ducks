@@ -1,5 +1,4 @@
-#!/usr/bin/env -S node --no-warnings --loader ts-node/esm
-
+/** Check the reducers contract. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -18,33 +17,34 @@
  *   limitations under the License.
  *
  */
-import { test } from 'tstest'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
 
 import { combineReducers } from 'redux'
 
-import reducer from './reducers.js'
+import reducer from './reducers.ts'
 
-import * as actions from './actions.js'
+import * as actions from './actions.ts'
 
-test('counter reducer initial state', async t => {
+test('counter reducer initial state', async () => {
   let state = reducer(undefined, {} as any)
-  t.same(state, { total: 0 }, 'should return the initial state')
+  assert.deepEqual(state, { total: 0 }, 'should return the initial state')
 
   state = reducer(state, actions.tap())
-  t.same(state, { total: 1 }, 'should increase 1 after tap()')
+  assert.deepEqual(state, { total: 1 }, 'should increase 1 after tap()')
 
   state = reducer(state, actions.tap(2))
-  t.same(state, { total: 3 }, 'should increase 3 after tap(2)')
+  assert.deepEqual(state, { total: 3 }, 'should increase 3 after tap(2)')
 })
 
-test('counter reducer with combineReducers()', async t => {
+test('counter reducer with combineReducers()', async () => {
   const combinedReducer = combineReducers({
     counter: reducer,
   })
 
   let state = combinedReducer(undefined, {} as any)
-  t.same(state, { counter: { total: 0 } }, 'should return the initial state')
+  assert.deepEqual(state, { counter: { total: 0 } }, 'should return the initial state')
 
   state = combinedReducer(state, actions.tap())
-  t.same(state, { counter: { total: 1 } }, 'should increase 1 after tap()')
+  assert.deepEqual(state, { counter: { total: 1 } }, 'should increase 1 after tap()')
 })

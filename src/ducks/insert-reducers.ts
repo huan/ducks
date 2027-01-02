@@ -17,11 +17,11 @@
  *
  */
 import {
-  ActionFromReducersMapObject,
+  type ActionFromReducersMapObject,
   combineReducers,
-  Reducer,
-  ReducersMapObject,
-  StateFromReducersMapObject,
+  type Reducer,
+  type ReducersMapObject,
+  type StateFromReducersMapObject,
 }                                 from 'redux'
 
 type StateFromInsertReducers<

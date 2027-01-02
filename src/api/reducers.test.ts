@@ -1,4 +1,4 @@
-#!/usr/bin/env -S node --no-warnings --loader ts-node/esm
+/** Check the reducers contract. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -17,28 +17,17 @@
  *   limitations under the License.
  *
  */
-import { test } from 'tstest'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
 
-import {
-  createStore,
-}                         from 'redux'
+import reducer from './reducers.ts'
 
-import {
-  validateDuck,
-}                     from '../../src/mod.js'
+import * as actions from './actions.ts'
 
-import * as duck from './mod.js'
+test('ducks reducer initial state', async () => {
+  let state = reducer(undefined, {} as any)
+  assert.deepEqual(state, {}, 'should return the initial state')
 
-validateDuck(duck)
-
-test('toggle', async t => {
-  const store = createStore(duck.default)
-
-  let s = duck.selectors.getStatus(store.getState())()
-  t.equal(s, false, 'should be false after init')
-
-  store.dispatch(duck.actions.toggle())
-
-  s = duck.selectors.getStatus(store.getState())()
-  t.equal(s, true, 'should be true after toggle')
+  state = reducer(state, actions.nop())
+  assert.deepEqual(state, {}, 'should return the nop state')
 })

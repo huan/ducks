@@ -1,3 +1,4 @@
+/** Bind api actions to the caller’s dispatch function. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -18,7 +19,7 @@
  */
 import type { Dispatch } from 'redux'
 
-import * as actions from './actions.js'
+import * as actions from './actions.ts'
 
 const nop = (dispatch: Dispatch) => () => dispatch(actions.nop())
 

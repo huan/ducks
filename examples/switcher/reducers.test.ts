@@ -1,5 +1,4 @@
-#!/usr/bin/env -S node --no-warnings --loader ts-node/esm
-
+/** Check the reducers contract. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -18,19 +17,20 @@
  *   limitations under the License.
  *
  */
-import { test } from 'tstest'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
 
-import reducer from './reducers.js'
+import reducer from './reducers.ts'
 
-import * as actions from './actions.js'
+import * as actions from './actions.ts'
 
-test('toggle reducer initial state', async t => {
+test('toggle reducer initial state', async () => {
   let state = reducer(undefined, {} as any)
-  t.same(state, { status: false }, 'should return the initial state')
+  assert.deepEqual(state, { status: false }, 'should return the initial state')
 
   state = reducer(state, actions.toggle())
-  t.same(state, { status: true }, 'should be true after taggle()')
+  assert.deepEqual(state, { status: true }, 'should be true after taggle()')
 
   state = reducer(state, actions.toggle())
-  t.same(state, { status: false }, 'should be false after taggle() again')
+  assert.deepEqual(state, { status: false }, 'should be false after taggle() again')
 })

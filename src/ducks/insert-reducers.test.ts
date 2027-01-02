@@ -1,5 +1,4 @@
-#!/usr/bin/env -S node --no-warnings --loader ts-node/esm
-
+/** Check the insert reducers contract. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -18,18 +17,19 @@
  *   limitations under the License.
  *
  */
-import { test }  from 'tstest'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
 
-import * as counterDuck  from '../../examples/counter/mod.js'
-import * as switcherDuck from '../../examples/switcher/mod.js'
+import * as counterDuck  from '../../examples/counter/mod.ts'
+import * as switcherDuck from '../../examples/switcher/mod.ts'
 
-import { combineDuckery }   from './combine-duckery.js'
-import { insertReducers } from './insert-reducers.js'
+import { combineDuckery }   from './combine-duckery.ts'
+import { insertReducers } from './insert-reducers.ts'
 
 /**
  * Insert switcher to counter
  */
-test('insertReducers(counter, switcher)', async t => {
+test('insertReducers(counter, switcher)', async () => {
   const originalReducer = combineDuckery({
     counter: counterDuck,
   })
@@ -46,30 +46,30 @@ test('insertReducers(counter, switcher)', async t => {
   // reduce with a unknown type action should get the default state
   const state0 = newReducer(undefined, { type: 'NOP' } as any)
 
-  t.equal(state0.counter.total, 0, 'should get state.count.total = 0 on initialization')
-  t.equal(state0.switcher.status, false, 'should get state.switcher.status = false on initialization')
+  assert.equal(state0.counter.total, 0, 'should get state.count.total = 0 on initialization')
+  assert.equal(state0.switcher.status, false, 'should get state.switcher.status = false on initialization')
 
   const state1 = newReducer(state0, counterDuck.actions.tap())
-  t.not(state1, state0, 'should not mutate the state 0')
+  assert.notEqual(state1, state0, 'should not mutate the state 0')
 
   /**
    * We have lost the typing information from the switcher Duck
    *  because the Reducer is using the AnyAction
    */
   const state2 = newReducer(state1, switcherDuck.actions.toggle() as any)
-  t.not(state2, state1, 'should not mutate the state 1')
+  assert.notEqual(state2, state1, 'should not mutate the state 1')
 
-  t.equal(state2.counter.total, 1, 'should get state.count.total = 1 after tap()')
-  t.equal(state2.switcher.status, true, 'should get state.switcher.status = true after toggle()')
+  assert.equal(state2.counter.total, 1, 'should get state.count.total = 1 after tap()')
+  assert.equal(state2.switcher.status, true, 'should get state.switcher.status = true after toggle()')
 
   const state3 = newReducer(state2, { type: 'NOP' } as any)
-  t.equal(state3, state2, 'state should not change if reducer got unknown action type')
+  assert.equal(state3, state2, 'state should not change if reducer got unknown action type')
 })
 
 /**
  * Insert counter to switcher
  */
-test('insertReducers(switcher, counter)', async t => {
+test('insertReducers(switcher, counter)', async () => {
   const originalReducer = combineDuckery({
     switcher: switcherDuck,
   })
@@ -86,18 +86,18 @@ test('insertReducers(switcher, counter)', async t => {
   // reduce with a unknown type action should get the default state
   const state0 = newReducer(undefined, { type: 'NOP' } as any)
 
-  t.equal(state0.counter.total, 0, 'should get state.count.total = 0 on initialization')
-  t.equal(state0.switcher.status, false, 'should get state.switcher.status = false on initialization')
+  assert.equal(state0.counter.total, 0, 'should get state.count.total = 0 on initialization')
+  assert.equal(state0.switcher.status, false, 'should get state.switcher.status = false on initialization')
 
   const state1 = newReducer(state0, counterDuck.actions.tap())
-  t.not(state1, state0, 'should not mutate the state 0')
+  assert.notEqual(state1, state0, 'should not mutate the state 0')
 
   const state2 = newReducer(state1, switcherDuck.actions.toggle())
-  t.not(state2, state1, 'should not mutate the state 1')
+  assert.notEqual(state2, state1, 'should not mutate the state 1')
 
-  t.equal(state2.counter.total, 1, 'should get state.count.total = 1 after tap()')
-  t.equal(state2.switcher.status, true, 'should get state.switcher.status = true after toggle()')
+  assert.equal(state2.counter.total, 1, 'should get state.count.total = 1 after tap()')
+  assert.equal(state2.switcher.status, true, 'should get state.switcher.status = true after toggle()')
 
   const state3 = newReducer(state2, { type: 'NOP' } as any)
-  t.equal(state3, state2, 'state should not change if reducer got unknown action type')
+  assert.equal(state3, state2, 'state should not change if reducer got unknown action type')
 })

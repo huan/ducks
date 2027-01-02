@@ -1,3 +1,4 @@
+/** Compose duck reducers and install middleware in a single Redux store. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -16,13 +17,14 @@
  *   limitations under the License.
  *
  */
+import { GError } from 'gerror'
 import {
-  StoreEnhancer,
+  type StoreEnhancer,
   compose,
-  Middleware,
-  Store,
+  type Middleware,
+  type Store,
   applyMiddleware,
-  Reducer,
+  type Reducer,
   createStore,
 }                         from 'redux'
 
@@ -42,36 +44,39 @@ import type {
 import {
   DUCKS_NAMESPACE,
   VERSION,
-}                     from '../config.js'
+}                     from '../config.ts'
 
 import {
   Bundle,
-}                     from '../bundle.js'
+}                     from '../bundle.ts'
 
 import type {
   Duck,
   DucksMapObject,
-}                     from '../duck.js'
+}                     from '../duck.ts'
 
-import { combineDuckery }   from './combine-duckery.js'
-import { insertReducers }   from './insert-reducers.js'
-import { nopReducer }      from './nop-reducer.js'
+import { combineDuckery }   from './combine-duckery.ts'
+import { insertReducers }   from './insert-reducers.ts'
+import { nopReducer }      from './nop-reducer.ts'
 
 export type BundlesMapObject <A extends DucksMapObject> = {
   [key in keyof A]: Bundle<A[key]>
 }
 
+/** Install a set of duck modules in a Redux store. */
 class Ducks <A extends DucksMapObject> {
 
   static VERSION = VERSION
 
+  protected readonly duckery: A
   protected _store?: Store
+  /** Return the bound store, rejecting access before initialization. */
   get store (): Store {
     if (this._store) {
       return this._store
     }
 
-    throw new Error([
+    throw new GError([
       'NO STORE',
       'Ducks need to either call configureStore()',
       ' or enhancer() to initialize the Redux store.',
@@ -107,10 +112,11 @@ class Ducks <A extends DucksMapObject> {
    *  2. value is a `Duck` instance
    */
   constructor (
-    protected readonly duckery: A,
+    duckery: A,
   ) {
+    this.duckery = duckery
     if (Object.keys(duckery).length <= 0) {
-      throw new Error('You need to provide at least one duck for the duckery')
+      throw new GError('You need to provide at least one duck for the duckery')
     }
     this.asyncMiddlewares = {}
 
@@ -152,7 +158,7 @@ class Ducks <A extends DucksMapObject> {
       if (nsOrDuck in this.duckery) {
         return this.bundles[nsOrDuck as keyof A]
       }
-      throw new Error('Ducks can not found the bundle for the namespace: ' + nsOrDuck)
+      throw new GError('Ducks can not found the bundle for the namespace: ' + nsOrDuck)
     }
 
     if (typeof nsOrDuck === 'object') {
@@ -162,10 +168,10 @@ class Ducks <A extends DucksMapObject> {
       if (namespaceList[0]) {
         return this.ducksify(namespaceList[0])
       }
-      throw new Error('Duck not found: ' + JSON.stringify(nsOrDuck))
+      throw new GError('Duck not found: ' + JSON.stringify(nsOrDuck))
     }
 
-    throw new Error('unknown param: ' + nsOrDuck)
+    throw new GError('unknown param: ' + nsOrDuck)
   }
 
   enhancer (): ReturnType<Ducks<A>['duckeryEnhancer']> {
@@ -180,8 +186,7 @@ class Ducks <A extends DucksMapObject> {
          * Huan(202109): disable saga
          *  See: https://github.com/huan/ducks/issues/4
          */
-        // this.asyncMiddlewares.sagaMiddleware = require('redux-saga').default()
-        throw new Error('saga is disabled. See: https://github.com/huan/ducks/issues/4')
+        throw new GError('saga is disabled. See: https://github.com/huan/ducks/issues/4')
       }
     }
 
@@ -253,7 +258,7 @@ class Ducks <A extends DucksMapObject> {
     },
   ) {
     if (this._store) {
-      throw new Error('Ducks can be only configureStore() for once! If you need another store, you can create another Ducks to fullfil your needs.')
+      throw new GError('Ducks can be only configureStore() for once! If you need another store, you can create another Ducks to fullfil your needs.')
     }
 
     /**
@@ -312,7 +317,6 @@ class Ducks <A extends DucksMapObject> {
      *  See: https://github.com/huan/ducks/issues/4
      */
 
-    // const effects = require('redux-saga/effects')
 
     // return function * rootSaga () {
     //   yield effects.all(
@@ -321,12 +325,12 @@ class Ducks <A extends DucksMapObject> {
     //     )
     //   )
     // } as Saga
-    throw new Error('Saga is disabled. See: https://github.com/huan/ducks/issues/4')
+    throw new GError('Saga is disabled. See: https://github.com/huan/ducks/issues/4')
   }
 
   protected initializeDucks (store: Store<any, any>) {
     if (this._store) {
-      throw new Error('store has already initialized')
+      throw new GError('store has already initialized')
     }
     this._store = store
 
@@ -339,7 +343,7 @@ class Ducks <A extends DucksMapObject> {
       this.bundles[namespace].setStore(store)
 
       if (typeof namespace === 'number' || typeof namespace === 'symbol') {
-        throw new Error('namespace must be string: found type ' + typeof namespace + ': ' + String(namespace))
+        throw new GError('namespace must be string: found type ' + typeof namespace + ': ' + String(namespace))
       }
       this.bundles[namespace].setNamespaces(DUCKS_NAMESPACE, namespace)
     })
@@ -351,7 +355,7 @@ class Ducks <A extends DucksMapObject> {
     if (rootEpic) {
       const epicMiddleware = this.asyncMiddlewares.epicMiddleware
       if (!epicMiddleware) {
-        throw new Error('epicMiddleware is required but not found in the this.asyncMiddlewares.')
+        throw new GError('epicMiddleware is required but not found in the this.asyncMiddlewares.')
       }
       epicMiddleware.run(rootEpic)
     }
@@ -363,7 +367,7 @@ class Ducks <A extends DucksMapObject> {
     if (rootSaga) {
       const sagaMiddleware = this.asyncMiddlewares.sagaMiddleware
       if (!sagaMiddleware) {
-        throw new Error('sagaMiddleware is required but not found in the this.asyncMiddlewares.')
+        throw new GError('sagaMiddleware is required but not found in the this.asyncMiddlewares.')
       }
       sagaMiddleware.run(rootSaga)
     }

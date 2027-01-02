@@ -1,5 +1,4 @@
-#!/usr/bin/env -S node --no-warnings --loader ts-node/esm
-
+/** Check the ducks contract. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -18,7 +17,8 @@
  *   limitations under the License.
  *
  */
-import { test }  from 'tstest'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
 
 import {
   createStore,
@@ -30,24 +30,24 @@ import {
 import { createEpicMiddleware } from 'redux-observable'
 // import createSagaMiddleware     from 'redux-saga'
 
-import { Ducks } from './ducks.js'
+import { Ducks } from './ducks.ts'
 
-import * as counterDuck  from '../../examples/counter/mod.js'
-import * as dingdongDuck from '../../examples/ding-dong/mod.js'
-import * as pingpongDuck from '../../examples/ping-pong/mod.js'
-import * as switcherDuck from '../../examples/switcher/mod.js'
+import * as counterDuck  from '../../examples/counter/mod.ts'
+import * as dingdongDuck from '../../examples/ding-dong/mod.ts'
+import * as pingpongDuck from '../../examples/ping-pong/mod.ts'
+import * as switcherDuck from '../../examples/switcher/mod.ts'
 
-test('construction()', async t => {
-  t.throws(() => new Ducks({}), 'should not happy with empty duckery')
+test('construction()', async () => {
+  assert.throws(() => new Ducks({}), 'should not happy with empty duckery')
 
-  t.doesNotThrow(() => new Ducks({
+  assert.doesNotThrow(() => new Ducks({
     counter : counterDuck,
     dong    : dingdongDuck,
     pong    : pingpongDuck,
   }), 'should be able to construct with ducks')
 })
 
-test('reducer()', async t => {
+test('reducer()', async () => {
   const ducks = new Ducks({
     counter : counterDuck,
   })
@@ -66,12 +66,12 @@ test('reducer()', async t => {
 
   const { counter } = ducks.ducksify()
 
-  t.equal(counter.selectors.getCounter(), 0, 'should get counter 0 after initialization')
+  assert.equal(counter.selectors.getCounter(), 0, 'should get counter 0 after initialization')
   counter.operations.tap()
-  t.equal(counter.selectors.getCounter(), 1, 'should get counter 1 after tap')
+  assert.equal(counter.selectors.getCounter(), 1, 'should get counter 1 after tap')
 })
 
-test('constructor() with option.middleware', async t => {
+test('constructor() with option.middleware', async () => {
   const epicMiddleware = createEpicMiddleware()
 
   /**
@@ -84,7 +84,7 @@ test('constructor() with option.middleware', async t => {
     pong    : pingpongDuck,
   })
 
-  t.doesNotThrow(
+  assert.doesNotThrow(
     () => createStore(
       state => state,
       compose(
@@ -103,7 +103,7 @@ test('constructor() with option.middleware', async t => {
  * Huan(202109): disable saga
  *  See: https://github.com/huan/ducks/issues/4
  */
-// test('Sagas middlewares', async t => {
+// test('Sagas middlewares', async () => {
 //   const sagaMiddleware = createSagaMiddleware()
 
 //   const ducks = new Ducks({
@@ -126,14 +126,14 @@ test('constructor() with option.middleware', async t => {
 
 //   void store
 
-//   t.equal(pong.selectors.getPong(), 0, 'should get pong 0 on initialization')
+//   assert.equal(pong.selectors.getPong(), 0, 'should get pong 0 on initialization')
 
 //   pong.operations.ping()
 
-//   t.equal(pong.selectors.getPong(), 1, 'should get pong 1 after operations.ping()')
+//   assert.equal(pong.selectors.getPong(), 1, 'should get pong 1 after operations.ping()')
 // })
 
-test('Epics middlewares', async t => {
+test('Epics middlewares', async () => {
   const ducks = new Ducks({ dong: dingdongDuck })
   const dong  = ducks.ducksify('dong')
 
@@ -149,14 +149,14 @@ test('Epics middlewares', async t => {
     ),
   )
 
-  t.equal(dong.selectors.getDong(), 0, 'should get dong 0 on initialization')
+  assert.equal(dong.selectors.getDong(), 0, 'should get dong 0 on initialization')
 
   dong.operations.ding()
 
-  t.equal(dong.selectors.getDong(), 1, 'should get dong 1 after operations.ding()')
+  assert.equal(dong.selectors.getDong(), 1, 'should get dong 1 after operations.ding()')
 })
 
-test('Ducks with other reducers work together', async t => {
+test('Ducks with other reducers work together', async () => {
   const ducks = new Ducks({
     counter : counterDuck,
   })
@@ -175,17 +175,17 @@ test('Ducks with other reducers work together', async t => {
   void store
   // store.subscribe(() => console.info(store.getState()))
 
-  t.equal(counter.selectors.getCounter(), 0, 'should get counter 0 on initialization')
-  t.equal(store.getState().switch.status, false, 'should get false from switch status on initialization')
+  assert.equal(counter.selectors.getCounter(), 0, 'should get counter 0 on initialization')
+  assert.equal(store.getState().switch.status, false, 'should get false from switch status on initialization')
 
   counter.operations.tap()
-  t.equal(counter.selectors.getCounter(), 1, 'should get counter 1 after tap')
+  assert.equal(counter.selectors.getCounter(), 1, 'should get counter 1 after tap')
 
   store.dispatch(switcherDuck.actions.toggle())
-  t.equal(store.getState().switch.status, true, 'should get true from switch status after dispatch actions.toggle()')
+  assert.equal(store.getState().switch.status, true, 'should get true from switch status after dispatch actions.toggle()')
 })
 
-test('configureStore() smoke testing', async t => {
+test('configureStore() smoke testing', async () => {
   const ducks = new Ducks({
     counter : counterDuck,
   })
@@ -196,21 +196,21 @@ test('configureStore() smoke testing', async t => {
   void store
   // store.subscribe(() => console.info(store.getState()))
 
-  t.equal(counter.selectors.getCounter(), 0, 'should get counter 0 on initialization')
+  assert.equal(counter.selectors.getCounter(), 0, 'should get counter 0 on initialization')
   counter.operations.tap()
-  t.equal(counter.selectors.getCounter(), 1, 'should get counter 1 after tap')
+  assert.equal(counter.selectors.getCounter(), 1, 'should get counter 1 after tap')
 })
 
-test('configureStore() called twice', async t => {
+test('configureStore() called twice', async () => {
   const ducks = new Ducks({
     counter : counterDuck,
   })
 
-  t.doesNotThrow(() => ducks.configureStore(), 'should not throw for the first time')
-  t.throws(() => ducks.configureStore(), 'should throw for the second time')
+  assert.doesNotThrow(() => ducks.configureStore(), 'should not throw for the first time')
+  assert.throws(() => ducks.configureStore(), 'should throw for the second time')
 })
 
-test('ducksify(namespace & duck)', async t => {
+test('ducksify(namespace & duck)', async () => {
   const ducks = new Ducks({
     counter : counterDuck,
     switcher: switcherDuck,
@@ -227,9 +227,9 @@ test('ducksify(namespace & duck)', async t => {
   const counterByDuck = ducks.ducksify(counterDuck)
   const switcherByDuck = ducks.ducksify(switcherDuck)
 
-  t.equal(counter, counterByName, 'counter should be same with by name')
-  t.equal(counter, counterByDuck, 'counter should be same with by duck')
+  assert.equal(counter, counterByName, 'counter should be same with by name')
+  assert.equal(counter, counterByDuck, 'counter should be same with by duck')
 
-  t.equal(switcher, switcherByName, 'switcher should be same with by name')
-  t.equal(switcher, switcherByDuck, 'switcher should be same with by duck')
+  assert.equal(switcher, switcherByName, 'switcher should be same with by name')
+  assert.equal(switcher, switcherByDuck, 'switcher should be same with by duck')
 })

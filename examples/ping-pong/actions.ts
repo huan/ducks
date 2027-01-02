@@ -1,3 +1,4 @@
+/** Construct typed ping-pong actions for dispatch. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -16,7 +17,7 @@
  *   limitations under the License.
  *
  */
-import * as types from './types.js'
+import * as types from './types.ts'
 
 const ping = () => ({ type: types.PING })
 const pong = () => ({ type: types.PONG })

@@ -1,5 +1,4 @@
-#!/usr/bin/env -S node --no-warnings --loader ts-node/esm
-
+/** Check the combine duckery contract. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -18,14 +17,15 @@
  *   limitations under the License.
  *
  */
-import { test }  from 'tstest'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
 
-import { combineDuckery } from './combine-duckery.js'
+import { combineDuckery } from './combine-duckery.ts'
 
-import * as counterDuck  from '../../examples/counter/mod.js'
-import * as switcherDuck from '../../examples/switcher/mod.js'
+import * as counterDuck  from '../../examples/counter/mod.ts'
+import * as switcherDuck from '../../examples/switcher/mod.ts'
 
-test('combineDuckery()', async t => {
+test('combineDuckery()', async () => {
   const reducer = combineDuckery({
     counter: counterDuck,
     switcher: switcherDuck,
@@ -33,12 +33,12 @@ test('combineDuckery()', async t => {
 
   let state = reducer({} as any, { type: 'INIT' })
 
-  t.equal(counterDuck.selectors.getCounter(state.counter)(), 0, 'should get 0 on init')
-  t.equal(switcherDuck.selectors.getStatus(state.switcher)(), false, 'should get false on init')
+  assert.equal(counterDuck.selectors.getCounter(state.counter)(), 0, 'should get 0 on init')
+  assert.equal(switcherDuck.selectors.getStatus(state.switcher)(), false, 'should get false on init')
 
   state = reducer(state, counterDuck.actions.tap())
   state = reducer(state, switcherDuck.actions.toggle())
 
-  t.equal(counterDuck.selectors.getCounter(state.counter)(), 1, 'should get 1 after tap()')
-  t.equal(switcherDuck.selectors.getStatus(state.switcher)(), true, 'should get true after toggle()')
+  assert.equal(counterDuck.selectors.getCounter(state.counter)(), 1, 'should get 1 after tap()')
+  assert.equal(switcherDuck.selectors.getStatus(state.switcher)(), true, 'should get true after toggle()')
 })

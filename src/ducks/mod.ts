@@ -1,3 +1,4 @@
+/** Expose the ducks public surface through one stable entry point. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -16,5 +17,5 @@
  *   limitations under the License.
  *
  */
-export { Ducks }      from './ducks.js'
-export { nopReducer } from './nop-reducer.js'
+export { Ducks }      from './ducks.ts'
+export { nopReducer } from './nop-reducer.ts'

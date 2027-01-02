@@ -1,5 +1,4 @@
-#!/usr/bin/env -S node --no-warnings --loader ts-node/esm
-
+/** Check the tests contract. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -18,14 +17,29 @@
  *   limitations under the License.
  *
  */
-import { test }  from 'tstest'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
 
-import * as ducks from './mod.js'
+import {
+  createStore,
+}                         from 'redux'
 
-test('ducks exports', async t => {
-  t.ok(ducks.Api, 'export Api')
-  t.ok(ducks.Ducks, 'export Ducks')
-  t.ok(ducks.VERSION, 'export VERSION')
-  t.ok(ducks.nopReducer, 'export nopReducer')
-  t.ok(ducks.validateDuck, 'export validateDuck')
+import {
+  validateDuck,
+}                     from '../../src/mod.ts'
+
+import * as duck from './mod.ts'
+
+validateDuck(duck)
+
+test('toggle', async () => {
+  const store = createStore(duck.default)
+
+  let s = duck.selectors.getStatus(store.getState())()
+  assert.equal(s, false, 'should be false after init')
+
+  store.dispatch(duck.actions.toggle())
+
+  s = duck.selectors.getStatus(store.getState())()
+  assert.equal(s, true, 'should be true after toggle')
 })

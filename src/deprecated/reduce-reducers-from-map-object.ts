@@ -23,7 +23,7 @@ import type {
   StateFromReducersMapObject,
 }                               from 'redux'
 
-import reduceReducersFromArray from 'reduce-reducers'
+
 
 // https://stackoverflow.com/a/50375286/1123955
 type UnionToIntersection<U> =
@@ -49,9 +49,7 @@ function reduceReducersFromMapObject <T extends ReducersMapObject> (
   FlatStateFromReducersMapObject<T>,
   ActionFromReducersMapObject<T>
 > {
-  return reduceReducersFromArray(
-    ...Object.values(reducers),
-  )
+  return (state, action) => Object.values(reducers).reduce((value, reducer) => reducer(value, action), state) as FlatStateFromReducersMapObject<T>
 }
 
 export {

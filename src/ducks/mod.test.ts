@@ -1,5 +1,4 @@
-#!/usr/bin/env -S node --no-warnings --loader ts-node/esm
-
+/** Check the mod contract. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -18,14 +17,15 @@
  *   limitations under the License.
  *
  */
-import { test }  from 'tstest'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
 
 import {
   Ducks,
   nopReducer,
-}                 from './mod.js'
+}                 from './mod.ts'
 
-test('Check the exports for the directory', async t => {
-  t.ok(Ducks, 'should export `Ducks`')
-  t.ok(nopReducer, 'should export `nopReducer`')
+test('Check the exports for the directory', async () => {
+  assert.ok(Ducks, 'should export `Ducks`')
+  assert.ok(nopReducer, 'should export `nopReducer`')
 })

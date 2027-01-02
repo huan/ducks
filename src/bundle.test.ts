@@ -1,5 +1,4 @@
-#!/usr/bin/env -S node --no-warnings --loader ts-node/esm
-
+/** Check the bundle contract. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -18,37 +17,36 @@
  *   limitations under the License.
  *
  */
-import { test } from 'tstest'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
 
 import {
   combineReducers,
   createStore,
 }                         from 'redux'
-import * as MOCK_STORE    from 'redux-mock-store'
+import { configureStore as createMockStore } from 'redux-mock-store'
 
-import * as counterDuck from '../examples/counter/mod.js'
+import * as counterDuck from '../examples/counter/mod.ts'
 
-import { Bundle } from './bundle.js'
+import { Bundle } from './bundle.ts'
 
-// https://github.com/huan/ducks/issues/3
-const createMockStore = (MOCK_STORE.default as any).default as typeof MOCK_STORE.default
 
-test('VERSION', async t => {
-  t.ok(Bundle.VERSION, 'has VERSION')
+test('VERSION', async () => {
+  assert.ok(Bundle.VERSION, 'has VERSION')
 })
 
-test('setStore()', async t => {
+test('setStore()', async () => {
   const duck = new Bundle(counterDuck)
 
   const store = createMockStore()()
 
-  t.throws(() => duck.selectors.getMeaningOfLife(42), 'should throw before setStore()')
+  assert.throws(() => duck.selectors.getMeaningOfLife(42), 'should throw before setStore()')
 
   duck.setStore(store)
-  t.doesNotThrow(() => duck.selectors.getMeaningOfLife(42), 'should not throw after setStore()')
+  assert.doesNotThrow(() => duck.selectors.getMeaningOfLife(42), 'should not throw after setStore()')
 })
 
-test("ducksify functions' names", async t => {
+test("ducksify functions' names", async () => {
   /**
    * Inferred function names
    *  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/name
@@ -59,7 +57,7 @@ test("ducksify functions' names", async t => {
     const bundleSelectorsFunc = duck.selectors[selector as keyof typeof duck.selectors]
     const duckSelectorsFunc  = counterDuck.selectors[selector as keyof typeof duck.selectors]
 
-    t.equal(
+    assert.equal(
       bundleSelectorsFunc.name,
       duckSelectorsFunc.name,
       'selectors function name should keep the same after ducksify',
@@ -67,7 +65,7 @@ test("ducksify functions' names", async t => {
   })
 })
 
-test('ducksify selectors & operations', async t => {
+test('ducksify selectors & operations', async () => {
   const duck = new Bundle(counterDuck)
 
   const NAMESPACE = 'duck'
@@ -85,9 +83,9 @@ test('ducksify selectors & operations', async t => {
   // })
 
   let counter = duck.selectors.getCounter()
-  t.equal(counter, 0, 'should be 0 before initialized')
+  assert.equal(counter, 0, 'should be 0 before initialized')
 
   duck.operations.tap()
   counter = duck.selectors.getCounter()
-  t.equal(counter, 1, 'should be 1 after tap')
+  assert.equal(counter, 1, 'should be 1 after tap')
 })

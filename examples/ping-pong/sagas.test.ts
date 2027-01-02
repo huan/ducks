@@ -1,4 +1,4 @@
-#!/usr/bin/env -S node --no-warnings --loader ts-node/esm
+/** Check the sagas contract. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -17,7 +17,8 @@
  *   limitations under the License.
  *
  */
-// import { test } from 'tstest'
+// import { test } from 'node:test'
+import assert from 'node:assert/strict'
 
 /**
  * Huan(202109): disable saga
@@ -36,16 +37,16 @@
 //   emitPong,
 // }           from './sagas-helpers'
 
-// test('pingSaga()', async t => {
-//   t.deepEqual(
+// test('pingSaga()', async () => {
+//   assert.deepEqual(
 //     sagas.pingSaga().next().value,
 //     takeEvery(types.PING, emitPong),
 //     'should not get emitPong without actions.ping()',
 //   )
 // })
 
-// test('emitPong()', async t => {
-//   t.deepEqual(
+// test('emitPong()', async () => {
+//   assert.deepEqual(
 //     emitPong().next().value,
 //     put(actions.pong()),
 //   )

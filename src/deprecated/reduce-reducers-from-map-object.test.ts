@@ -1,5 +1,4 @@
-#!/usr/bin/env -S node --no-warnings --loader ts-node/esm
-
+/** Check the reduce reducers from map object contract. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -18,14 +17,15 @@
  *   limitations under the License.
  *
  */
-import { test }  from 'tstest'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
 
-import * as counterDuck  from '../../examples/counter/mod.js'
-import * as switcherDuck from '../../examples/switcher/mod.js'
+import * as counterDuck  from '../../examples/counter/mod.ts'
+import * as switcherDuck from '../../examples/switcher/mod.ts'
 
-import { reduceReducersFromMapObject } from './reduce-reducers-from-map-object.js'
+import { reduceReducersFromMapObject } from './reduce-reducers-from-map-object.ts'
 
-test.skip('DEPRECATED: reduceReducersFromMapObject()', async t => {
+test('DEPRECATED: reduceReducersFromMapObject()', async () => {
   const reducer = reduceReducersFromMapObject({
     counter  : counterDuck.default,
     switcher : switcherDuck.default,
@@ -33,7 +33,7 @@ test.skip('DEPRECATED: reduceReducersFromMapObject()', async t => {
 
   let state = reducer(undefined as any, { type: 'INIT' })
 
-  t.equal(counterDuck.selectors.getCounter(state)(), 0, 'should get 0 on init')
+  assert.equal(counterDuck.selectors.getCounter(state)(), 0, 'should get 0 on init')
 
   /**
    * https://stackoverflow.com/a/44371190/1123955
@@ -43,11 +43,11 @@ test.skip('DEPRECATED: reduceReducersFromMapObject()', async t => {
    * just returns state unchanged.
    * That's why there isn't any `product` prop.
    */
-  t.equal(switcherDuck.selectors.getStatus(state)(), undefined, 'should get ~~false~~ UNDEFINED on init')
+  assert.equal(switcherDuck.selectors.getStatus(state)(), undefined, 'should get ~~false~~ UNDEFINED on init')
 
   state = reducer(state, counterDuck.actions.tap())
   state = reducer(state, switcherDuck.actions.toggle())
 
-  t.equal(counterDuck.selectors.getCounter(state)(), 1, 'should get 1 after tap()')
-  t.equal(switcherDuck.selectors.getStatus(state)(), true, 'should get true after toggle()')
+  assert.equal(counterDuck.selectors.getCounter(state)(), 1, 'should get 1 after tap()')
+  assert.equal(switcherDuck.selectors.getStatus(state)(), true, 'should get true after toggle()')
 })

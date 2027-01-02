@@ -21,6 +21,25 @@ Ducks offers a method of handling redux module packaging, installing, and runnin
 
 - [Product Hunt - Ducks](https://www.producthunt.com/posts/ducks)
 
+## Runtime and package checks
+
+Use Node.js 26 or newer and npm 10 or newer. Run `npm install` and
+`npm test` directly in the checkout. Source imports use TypeScript.
+`npm pack` compiles ESM and declarations, then restores the source manifest.
+If packing is interrupted, inspect any local edits and run
+`node scripts/manifest.ts restore` before continuing.
+
+The public consumer in `tests/portable.ts` also runs under Deno and Chromium.
+Use `npm run test:unit:deno`, `npm run test:unit:browser` and `npm run test:pack`
+with Deno 2.9 and Chrome installed. Set `CHROME_BIN` for a local Chromium
+executable. The pack check installs a fresh consumer outside the checkout.
+`npm run coverage:node` and `npm run coverage:deno` enforce separate line
+coverage floors and write LCOV under `coverage/`.
+
+Validation stays available at the package root. Invalid handlers throw
+a GError with the InvalidArgument code. Async action creators require
+`request`, `success` and `failure` functions. The `cancel` function is optional. There is no separate CommonJS build.
+
 ## Goal
 
 The goal of Ducks is to:

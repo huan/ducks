@@ -1,4 +1,4 @@
-#!/usr/bin/env -S node --no-warnings --loader ts-node/esm
+/** Check the tests contract. */
 /**
  *   Ducks - https://github.com/huan/ducks
  *
@@ -17,7 +17,8 @@
  *   limitations under the License.
  *
  */
-import { test } from 'tstest'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
 
 import {
   createStore,
@@ -25,29 +26,29 @@ import {
 
 import {
   validateDuck,
-}                     from '../mod.js'
+}                     from '../../src/mod.ts'
 
-import * as duck from './mod.js'
+import * as duck from './mod.ts'
 
 validateDuck(duck)
 
-test('nop', async t => {
+test('counter', async () => {
   const store = createStore(duck.default)
 
-  let nop = duck.selectors.getNop(store.getState())()
-  t.notOk(nop, 'should be undefined')
+  let n = duck.selectors.getCounter(store.getState())()
+  assert.equal(n, 0, 'should be 0 after init')
 
-  store.dispatch(duck.actions.nop())
+  store.dispatch(duck.actions.tap())
 
-  nop = duck.selectors.getNop(store.getState())()
-  t.notOk(nop, 'should be undefined after nop')
+  n = duck.selectors.getCounter(store.getState())()
+  assert.equal(n, 1, 'should be 1 after tap')
 })
 
-test('operations', async t => {
+test('operations', async () => {
   const store = createStore(duck.default)
 
-  duck.operations.nop(store.dispatch)()
+  duck.operations.tap(store.dispatch)()
 
-  const nop = duck.selectors.getNop(store.getState())()
-  t.notOk(nop, 'should be undefined after operations.nop(store)()')
+  const n = duck.selectors.getCounter(store.getState())()
+  assert.equal(n, 1, 'should be 1 after operations.tap(store)()')
 })

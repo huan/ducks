@@ -1,20 +1,25 @@
 {
-  "extends": "@chatie/tsconfig",
   "compilerOptions": {
+    "module": "NodeNext",
+    "target": "ESNext",
+    "rootDir": ".",
     "outDir": "dist/esm",
+    "strict": true,
+    "skipLibCheck": true,
+    "declaration": true,
+    "noEmitOnError": true,
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "types": [
+      "node"
+    ]
   },
-  "exclude": [
-    "node_modules/",
-    "dist/",
-    "tests/fixtures/",
-  ],
   "include": [
-    "app/**/*.ts",
-    "bin/*.ts",
-    "bot/**/*.ts",
-    "examples/**/*.ts",
-    "scripts/**/*.ts",
-    "src/**/*.ts",
-    "tests/**/*.spec.ts",
+    "src/**/*.ts"
   ],
+  "exclude": [
+    "**/*.test.ts"
+  ]
 }
